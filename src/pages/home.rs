@@ -2,7 +2,7 @@ use crate::components::{
     AddTimezoneButton, AddTimezoneButtonFab, BackgroundBlur, InlineLi, IntroSubtitle, IntroTitle,
     Introtext, TimezoneDrawerContent, DRAWER_SWITCH_ID,
 };
-use crate::pages::{Compare, Hours};
+use crate::pages::{Compare, Hours, Overlap};
 use crate::url_parse::{find_city_by_slug, route_cities_slugs, url_query_to_cities};
 use crate::{CITIES, DRAWER};
 use chrono::{Timelike, Utc};
@@ -83,6 +83,7 @@ pub fn HomeContent(
                 <Compare cities_query=timezones_query time_query/>
                 <Hours cities_query=timezones_query/>
                 <AddTimezoneButtonFab drawer_query/>
+                <Overlap cities_query=timezones_query/>
             </Show>
         </TimezoneDrawer>
     }
