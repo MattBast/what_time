@@ -35,6 +35,13 @@ pub struct City {
     pub slug: String,
 }
 
+impl City {
+    pub fn now(&self) -> DateTime<Tz> {
+        let tz = Tz::from_str(&self.timezone).unwrap_or(Tz::UTC);
+        Utc::now().with_timezone(&tz)
+    }
+}
+
 impl<'de> serde::Deserialize<'de> for City {
     fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
     where

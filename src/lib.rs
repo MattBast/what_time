@@ -1,5 +1,6 @@
 // modules
 pub mod components;
+pub mod get_hours;
 pub mod pages;
 pub mod timezone;
 pub mod url_parse;
@@ -44,6 +45,7 @@ pub fn App() -> impl IntoView {
     view! {
         <Title text=APP_TITLE/>
         <Meta name="description" content=META_DESCRIPTION/>
+        <Meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
         <Meta property="og:title" content=APP_TITLE/>
         <Meta property="og:description" content=META_DESCRIPTION/>
