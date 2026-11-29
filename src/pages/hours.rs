@@ -47,7 +47,13 @@ pub fn Hours(cities_query: Memo<Option<String>>) -> impl IntoView {
                                 .into_iter()
                                 .map(|row| view! { <tr class="hover:bg-base-300">{
                                     row.into_iter()
-                                        .map(|cell| view! { <td>{format!("{}:00", cell)}</td>})
+                                        .map(|cell| view! {
+                                            <td>
+                                                <time datetime=format!("{}:00", cell)>
+                                                    {format!("{}:00", cell)}
+                                                </time>
+                                            </td>
+                                        })
                                         .collect_view()
                                     }</tr>})
                                 .collect_view()
