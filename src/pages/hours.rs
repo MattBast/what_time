@@ -1,8 +1,11 @@
-use crate::components::BackgroundBlur;
+use crate::components::background_blur;
 use crate::get_hours::get_hours;
 use crate::pages::compare::sorted_cities_from_query;
+use crate::timezone::City;
 use crate::HOURS;
+use leptos::html::{button, div, table, tbody, td, th, thead, time, tr};
 use leptos::prelude::*;
+use leptos::tachys::html::event::click;
 use leptos_router::hooks::query_signal;
 
 #[component]
@@ -22,69 +25,74 @@ pub fn Hours(cities_query: Memo<Option<String>>) -> impl IntoView {
         set_cities.set(cities);
     });
 
-    view! {
-        <BackgroundBlur>
-            <div class="flex justify-center m-4 mt-16">
-                <table class="table table-fixed text-center">
-                    <thead>
-                        <tr>
-                            <For
-                                each=move || get_cities.get()
-                                key=|city| city.slug.clone()
-                                children=move |city| {
-                                    let c = city.clone();
-                                    view! {
-                                        <th>{c.name}</th>
-                                    }
-                                }
-                            />
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {
-                            move || get_rows
-                                .get()
-                                .into_iter()
-                                .map(|row| view! { <tr class="hover:bg-base-300">{
-                                    row.into_iter()
-                                        .map(|cell| view! {
-                                            <td>
-                                                <time datetime=format!("{}:00", cell)>
-                                                    {format!("{}:00", cell)}
-                                                </time>
-                                            </td>
-                                        })
-                                        .collect_view()
-                                    }</tr>})
-                                .collect_view()
-                        }
-                </tbody>
-              </table>
-            </div>
-        </BackgroundBlur>
+    div().child((
+        background_blur().child(
+            div().attr("class", "flex justify-center m-4 mt-16").child(
+                table()
+                    .attr("class", "table table-fixed text-center")
+                    .child((
+                        thead().child(table_header(get_cities)),
+                        tbody().child({
+                            move || get_rows.get().into_iter().map(table_row).collect_view()
+                        }),
+                    )),
+            ),
+        ),
+        div()
+            .attr("class", "flex justify-center m-4 mb-16")
+            .child(background_blur().child(show_more_button(hours_query, set_hours_query))),
+    ))
+}
 
-        <div class="flex justify-center m-4 mb-16">
-            <BackgroundBlur>
-                <button
-                    type="button"
-                    id="hours_table_more_button"
-                    aria-label="Button to show or hide more timezone hours"
-                    class="btn btn-soft"
-                    on:click=move |_| {
-                        let hours = toggle_hours(hours_query.get());
-                        set_hours_query.set(Some(hours))
-                    }
-                >
-                    {move || if hours_query.get().is_none() || hours_query.get() == Some(5) {
-                        "Show More"
-                    } else {
-                        "Show Less"
-                    }}
+fn table_header(get_cities: ReadSignal<Vec<City>>) -> impl IntoView {
+    tr().child(move || {
+        get_cities
+            .get()
+            .into_iter()
+            .map(|city| {
+                let c = city.clone();
+                th().child(c.name)
+            })
+            .collect_view()
+    })
+}
 
-                </button>
-            </BackgroundBlur>
-        </div>
-    }
+fn table_row(row: Vec<u32>) -> impl IntoView {
+    tr().attr("class", "hover:bg-base-300").child(
+        row.into_iter()
+            .map(|cell| {
+                td().child(
+                    time()
+                        .attr("datetime", format!("{}:00", cell))
+                        .child(format!("{}:00", cell)),
+                )
+            })
+            .collect_view(),
+    )
+}
+
+fn show_more_button(
+    hours_query: Memo<Option<usize>>,
+    set_hours_query: SignalSetter<Option<usize>>,
+) -> impl IntoView {
+    button()
+        .attr("type", "button")
+        .attr("id", "hours_table_more_button")
+        .attr("aria-label", "Button to show or hide more timezone hours")
+        .attr("class", "btn btn-soft")
+        .on(click, move |_| {
+            let hours = toggle_hours(hours_query.get());
+            set_hours_query.set(Some(hours))
+        })
+        .child({
+            move || {
+                if hours_query.get().is_none() || hours_query.get() == Some(5) {
+                    "Show More"
+                } else {
+                    "Show Less"
+                }
+            }
+        })
 }
 
 fn toggle_hours(current_hours: Option<usize>) -> usize {
