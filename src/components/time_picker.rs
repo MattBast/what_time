@@ -1,7 +1,7 @@
 use crate::timezone::utc_to_local_timezone;
 use chrono::Timelike;
 use chrono_tz::Tz;
-use leptos::html::{div, span, time};
+use leptos::html::{span, time};
 use leptos::prelude::*;
 
 #[component]
