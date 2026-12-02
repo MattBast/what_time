@@ -1,14 +1,15 @@
 use crate::components::{
-    inline_li, intro_subtitle, intro_text, intro_title, AddTimezoneButton, AddTimezoneButtonFab,
-    BackgroundBlur, TimezoneDrawerContent, DRAWER_SWITCH_ID,
+    background_blur, inline_li, intro_subtitle, intro_text, intro_title, AddTimezoneButton,
+    AddTimezoneButtonFab, AddTimezoneButtonFabProps, TimezoneDrawerContent,
+    TimezoneDrawerContentProps, DRAWER_SWITCH_ID,
 };
-use crate::pages::{Compare, Hours, Overlap};
+use crate::pages::{Compare, CompareProps, Hours, HoursProps, Overlap, OverlapProps};
 use crate::url_parse::{find_city_by_slug, route_cities_slugs, url_query_to_cities};
 use crate::{CITIES, DRAWER};
 use chrono::{Timelike, Utc};
-use leptos::html::ul;
+use leptos::html::{div, input, label, title, ul};
 use leptos::prelude::*;
-use leptos_meta::Title;
+use leptos::tachys::html::event::change;
 use leptos_router::hooks::{query_signal, use_params_map};
 use leptos_use_interval_fn::use_interval_fn;
 
@@ -49,55 +50,57 @@ pub fn Home() -> impl IntoView {
         })
     });
 
-    view! {
-        <Title text=move || page_title.get()/>
-        <HomeContent timezones_query time_query=now/>
-    }
+    (
+        title().attr("text", move || page_title.get()),
+        home_content(timezones_query, now),
+    )
 }
 
-#[component]
-pub fn HomeContent(
+pub fn home_content(
     timezones_query: Memo<Option<String>>,
     time_query: ReadSignal<i64>,
 ) -> impl IntoView {
     let (drawer_query, set_drawer_query) = query_signal::<bool>(DRAWER);
 
-    view! {
-        <TimezoneDrawer timezones_query set_drawer_query>
-            <Show
-                when=move || should_show_compare(timezones_query.get())
-                fallback=|| view! {
-                    <BackgroundBlur>
-                        <div class="pt-24">
-                            <WelcomeText/>
-                        </div>
-                    </BackgroundBlur>
-
-                    <BackgroundBlur>
-                        <div class="flex flex-wrap justify-center gap-3 py-8">
-                            // Open drawer to add a new city.
-                            <AddTimezoneButton/>
-                        </div>
-                    </BackgroundBlur>
-                }
-            >
-                <h1>"Compare"</h1>
-                <p>"What time is it now in ..."</p>
-                <Compare cities_query=timezones_query time_query/>
-                <h1>"Hours"</h1>
-                <p>"Hour by hour comparison."</p>
-                <Hours cities_query=timezones_query/>
-                <AddTimezoneButtonFab drawer_query/>
-                <h1>"Overlap"</h1>
-                <p>"Which hours of the working day overlap?"</p>
-                <Overlap cities_query=timezones_query/>
-            </Show>
-        </TimezoneDrawer>
-    }
+    timezone_drawer(
+        timezones_query,
+        set_drawer_query,
+        ToChildren::to_children(move || {
+            Show(ShowProps {
+                when: move || should_show_compare(timezones_query.get()),
+                fallback: (|| {
+                    div().child((
+                        background_blur().child(div().class("pt-24").child(welcome_text())),
+                        background_blur().child(
+                            div()
+                                .class("flex flex-wrap justify-center gap-3 py-8")
+                                // Open drawer to add a new city.
+                                .child(AddTimezoneButton()),
+                        ),
+                    ))
+                })
+                .into(),
+                children: ToChildren::to_children(move || {
+                    div().child((
+                        Compare(CompareProps {
+                            cities_query: timezones_query,
+                            time_query,
+                        }),
+                        Hours(HoursProps {
+                            cities_query: timezones_query,
+                        }),
+                        AddTimezoneButtonFab(AddTimezoneButtonFabProps { drawer_query }),
+                        Overlap(OverlapProps {
+                            cities_query: timezones_query,
+                        }),
+                    ))
+                }),
+            })
+        }),
+    )
 }
 
-#[component]
-pub fn WelcomeText() -> impl IntoView {
+pub fn welcome_text() -> impl IntoView {
     intro_text().child((
         intro_title().child("Compare timezones, fast"),
         intro_subtitle().child(ul().id("sub-headings").class("list-disc").child((
@@ -138,10 +141,7 @@ fn city_slug_to_title(slug: &str) -> String {
     }
 }
 
-/// Wraps page content and the timezone drawer. A control with class `drawer-button` and
-/// `for` pointing at the drawer checkbox opens the drawer.
-#[component]
-fn TimezoneDrawer(
+fn timezone_drawer(
     timezones_query: Memo<Option<String>>,
     set_drawer_query: SignalSetter<Option<bool>>,
     children: Children,
@@ -149,41 +149,42 @@ fn TimezoneDrawer(
     // Used to focus the search input after the drawer opens.
     let search_input_ref = NodeRef::<leptos::html::Input>::new();
 
-    view! {
-        <div class="drawer drawer-end">
-          <input
-            id=DRAWER_SWITCH_ID
-            type="checkbox"
-            class="drawer-toggle"
-            on:change=move |ev| {
+    div().class("drawer drawer-end").child((
+        input()
+            .id(DRAWER_SWITCH_ID)
+            .attr("type", "checkbox")
+            .class("drawer-toggle")
+            .on(change, move |ev| {
                 if event_target_checked(&ev) {
                     // Set URL query to show other components that the drawer is open.
                     set_drawer_query.set(Some(true));
 
                     // Focus on the drawer search bar.
-                    set_timeout(move || {
-                        if let Some(input) = search_input_ref.get() {
-                            let _ = input.focus();
-                        }
-                    }, std::time::Duration::from_millis(150));
+                    set_timeout(
+                        move || {
+                            if let Some(input) = search_input_ref.get() {
+                                let _ = input.focus();
+                            }
+                        },
+                        std::time::Duration::from_millis(150),
+                    );
                 } else {
                     // Set URL query to show other components that the drawer is closed.
                     set_drawer_query.set(Some(false));
                 }
-            }
-          />
-          <div class="drawer-content">
-              {children()}
-          </div>
-          <div class="drawer-side z-[100]">
-            <label for=DRAWER_SWITCH_ID aria-label="close sidebar" class="drawer-overlay"></label>
-            <TimezoneDrawerContent
-                timezones_query
-                search_input_ref
-            />
-          </div>
-        </div>
-    }
+            }),
+        div().class("drawer-content").child(children()),
+        div().class("drawer-side z-[100]").child((
+            label()
+                .attr("for", DRAWER_SWITCH_ID)
+                .attr("aria-label", "close sidebar")
+                .class("drawer-overlay"),
+            TimezoneDrawerContent(TimezoneDrawerContentProps {
+                timezones_query,
+                search_input_ref,
+            }),
+        )),
+    ))
 }
 
 /// Whether the compare view should render instead of the welcome screen.
