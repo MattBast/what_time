@@ -1,9 +1,12 @@
 use crate::components::{
     add_cities_to_selected_from_url, filter_cities_when_search_term_changes, CitySelectOption,
+    CitySelectOptionProps,
 };
 use crate::timezone::{City, CITIES};
 use crate::CURRENT_TIME;
+use leptos::html::{div, input, ul};
 use leptos::prelude::*;
+use leptos::tachys::html::event::{click, input as input_event};
 use leptos_router::hooks::{use_navigate, use_query_map};
 
 #[component]
@@ -23,7 +26,7 @@ pub fn TimezoneDrawerContent(
     // Get or set the value typed into the search input field.
     let (search_term, set_search_term) = signal(String::new());
 
-    // Watch the url query to decide which cities to present in the dropdown.
+    // Watch the URL query to decide which cities to present in the dropdown.
     Effect::new({
         let set_city_variants = set_city_variants.clone();
         move || {
@@ -35,7 +38,7 @@ pub fn TimezoneDrawerContent(
         }
     });
 
-    // Listen for the `search_term` to be changed
+    // Listen for the search_term to be changed.
     Effect::new({
         let set_city_variants = set_city_variants.clone();
         move || {
@@ -47,102 +50,108 @@ pub fn TimezoneDrawerContent(
         }
     });
 
-    view! {
-        <div class="menu bg-base-200 min-h-full w-80">
-            // A search input where the user can type and search for a city.
-            <input
-                node_ref=search_input_ref
-                type="text"
-                placeholder="Search and add cities..."
-                class="input w-full mb-2"
-                id="timezone_drawer_search"
-                prop:value=search_term
-                // When the contents of the input is changed, update the `search_term`.
-                on:input=move |ev| set_search_term.set(event_target_value(&ev))
-            />
+    div().class("menu bg-base-200 min-h-full w-80").child((
+        // A search input where the user can type and search for a city.
+        input()
+            .node_ref(search_input_ref)
+            .attr("type", "text")
+            .attr("placeholder", "Search and add cities...")
+            .class("input w-full mb-2")
+            .id("timezone_drawer_search")
+            .prop("value", move || search_term.get())
+            // When the contents of the input is changed, update the search_term.
+            .on(input_event, move |ev| {
+                set_search_term.set(event_target_value(&ev))
+            }),
+        // The list of cities presented as a drawer.
+        ul().id("drawer_timezones").child((
+            // Display the cities that have already been selected.
+            For(ForProps {
+                each: {
+                    let selected_cities = selected_cities.clone();
+                    move || selected_cities.get()
+                },
+                key: |city| city.slug.clone(),
+                children: {
+                    let selected_cities = selected_cities.clone();
+                    let navigate = navigate.clone();
 
-            // The list of cities presented as a drawer
-            <ul id="drawer_timezones">
-                <For
-                    each={
-                        let selected_cities = selected_cities.clone();
-                        move || selected_cities.get()
-                    }
-                    key=|city| city.slug.clone()
-                    children={
-                        let selected_cities = selected_cities.clone();
+                    move |city| {
                         let navigate = navigate.clone();
-                        move |city| {
+                        let selected_cities = selected_cities.clone();
+
+                        let city = city.clone();
+
+                        CitySelectOption(CitySelectOptionProps {
+                            city: city.clone(),
+                            selected: true,
+                        })
+                        .on(click, {
                             let navigate = navigate.clone();
                             let selected_cities = selected_cities.clone();
-                            let c = city.clone();
-                            view! {
-                                <CitySelectOption
-                                    city=c
-                                    selected=true
-                                    on:click={
-                                        let navigate = navigate.clone();
-                                        let selected_cities = selected_cities.clone();
-                                        move |_| {
-                                            let current_time = query_map
-                                                .with_untracked(|m| m.get(CURRENT_TIME));
-                                            let route = remove_city_from_route(
-                                                &selected_cities.get_untracked(),
-                                                &city.slug,
-                                                current_time,
-                                            );
-                                            navigate(&route, Default::default());
-                                            set_search_term.set(String::new());
-                                        }
-                                    }
-                                />
-                            }
-                        }
-                    }
-                />
 
-                // Add an option per city not already showing
-                <For
-                    // Limit unselected drawer options to first 100 to ensure high UI performance
-                    each=move || {
-                        let vars = city_variants.get();
-                        vars.into_iter().take(100).collect::<Vec<_>>()
+                            move |_| {
+                                let current_time =
+                                    query_map.with_untracked(|m| m.get(CURRENT_TIME));
+
+                                let route = remove_city_from_route(
+                                    &selected_cities.get_untracked(),
+                                    &city.slug,
+                                    current_time,
+                                );
+
+                                navigate(&route, Default::default());
+                                set_search_term.set(String::new());
+                            }
+                        })
                     }
-                    key=|city| city.slug.clone()
-                    children={
-                        let selected_cities = selected_cities.clone();
+                },
+            }),
+            // Add an option per city not already showing.
+            For(ForProps {
+                // Limit unselected drawer options to first 100 to ensure high UI performance.
+                each: move || {
+                    let vars = city_variants.get();
+                    vars.into_iter().take(100).collect::<Vec<_>>()
+                },
+                key: |city| city.slug.clone(),
+                children: {
+                    let selected_cities = selected_cities.clone();
+                    let navigate = navigate.clone();
+
+                    move |city| {
                         let navigate = navigate.clone();
-                        move |city| {
+                        let selected_cities = selected_cities.clone();
+
+                        let city = city.clone();
+
+                        CitySelectOption(CitySelectOptionProps {
+                            city: city.clone(),
+                            selected: false,
+                        })
+                        .on(click, {
                             let navigate = navigate.clone();
                             let selected_cities = selected_cities.clone();
-                            let c = city.clone();
-                            view! {
-                                <CitySelectOption
-                                    city=c
-                                    selected=false
-                                    on:click={
-                                        let navigate = navigate.clone();
-                                        let selected_cities = selected_cities.clone();
-                                        move |_| {
-                                            let current_time = query_map
-                                                .with_untracked(|m| m.get(CURRENT_TIME));
-                                            let route = add_city_to_route(
-                                                &selected_cities.get_untracked(),
-                                                &city.slug,
-                                                current_time,
-                                            );
-                                            navigate(&route, Default::default());
-                                            set_search_term.set(String::new());
-                                        }
-                                    }
-                                />
+
+                            move |_| {
+                                let current_time =
+                                    query_map.with_untracked(|m| m.get(CURRENT_TIME));
+
+                                let route = add_city_to_route(
+                                    &selected_cities.get_untracked(),
+                                    &city.slug,
+                                    current_time,
+                                );
+
+                                navigate(&route, Default::default());
+                                set_search_term.set(String::new());
                             }
-                        }
+                        })
                     }
-                />
-            </ul>
-        </div>
-    }
+                },
+            }),
+        )),
+    ))
 }
 
 /// Build a `/compare/…` route path from an ordered list of city slugs.

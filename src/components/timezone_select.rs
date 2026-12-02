@@ -1,7 +1,9 @@
 use crate::timezone::{City, CITIES};
 use crate::url_parse::{add_city_to_url_query, remove_city_from_url_query, url_query_to_cities};
+use leptos::html::{div, li, span, Div, HtmlElement, Li, Span};
 use leptos::prelude::*;
-use leptos_icons::Icon;
+use leptos::tachys::html::class::Class;
+use leptos_icons::{Icon, IconProps};
 
 #[component]
 pub fn TimezoneSelect(
@@ -121,44 +123,67 @@ pub fn TimezoneSelect(
     }
 }
 
-#[component]
-pub fn CitySelectOption(city: City, selected: bool) -> impl IntoView {
-    view! {
-        <li
-            class="group w-full text-left px-4 py-2 border-none cursor-pointer text-base-content"
-            class=(["bg-success", "hover:bg-error"], selected)
-            class=(["bg-transparent", "hover:bg-success"], !selected)
-        >
-            <div class="flex justify-between items-center">
-                <div>
-                    <span class="font-medium">{city.emoji}</span>
-                    <span class="font-medium">" "</span>
-                    <span class="font-medium">{city.name}</span>
-                </div>
+type CitySelectOptionElement = HtmlElement<
+    Li,
+    (
+        Class<&'static str>,
+        Class<(&'static str, bool)>,
+        Class<(&'static str, bool)>,
+        Class<(&'static str, bool)>,
+        Class<(&'static str, bool)>,
+    ),
+    (
+        HtmlElement<
+            Div,
+            (Class<&'static str>,),
+            ((
+                HtmlElement<
+                    Div,
+                    (),
+                    ((
+                        HtmlElement<Span, (Class<&'static str>,), (String,)>,
+                        HtmlElement<Span, (Class<&'static str>,), (&'static str,)>,
+                        HtmlElement<Span, (Class<&'static str>,), (String,)>,
+                    ),),
+                >,
+                AnyView,
+            ),),
+        >,
+    ),
+>;
 
-                {if selected {
-                    view! {
-                        <span
-                            class="text-2xl font-bold text-success-content group-hover:text-error-content"
-                        >
-                            <span class="group-hover:hidden">
-                                <Icon icon=icondata::BiCheckRegular />
-                            </span>
-                            <span class="hidden group-hover:inline">
-                                <Icon icon=icondata::BiTrashRegular />
-                            </span>
-                        </span>
-                    }.into_any()
-                } else {
-                    view! {
-                        <span class="text-sm text-base-content">
-                            {city.country}
-                        </span>
-                    }.into_any()
-                }}
-            </div>
-        </li>
-    }
+#[component]
+pub fn CitySelectOption(city: City, selected: bool) -> CitySelectOptionElement {
+    li().class("group w-full text-left px-4 py-2 border-none cursor-pointer text-base-content")
+        .class(("bg-success", selected))
+        .class(("hover:bg-error", selected))
+        .class(("bg-transparent", !selected))
+        .class(("hover:bg-success", !selected))
+        .child(div().class("flex justify-between items-center").child((
+            div().child((
+                span().class("font-medium").child(city.emoji),
+                span().class("font-medium").child(" "),
+                span().class("font-medium").child(city.name),
+            )),
+            if selected {
+                span()
+                    .class("text-2xl font-bold text-success-content group-hover:text-error-content")
+                    .child((
+                        span().class("group-hover:hidden").child(Icon(
+                            IconProps::builder().icon(icondata::BiCheckRegular).build(),
+                        )),
+                        span().class("hidden group-hover:inline").child(Icon(
+                            IconProps::builder().icon(icondata::BiTrashRegular).build(),
+                        )),
+                    ))
+                    .into_any()
+            } else {
+                span()
+                    .class("text-sm text-base-content")
+                    .child(city.country)
+                    .into_any()
+            },
+        )))
 }
 
 /// Return a list of all available cities not present in the url query.
