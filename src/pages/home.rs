@@ -1,11 +1,12 @@
 use crate::components::{
-    AddTimezoneButton, AddTimezoneButtonFab, BackgroundBlur, InlineLi, IntroSubtitle, IntroTitle,
-    Introtext, TimezoneDrawerContent, DRAWER_SWITCH_ID,
+    inline_li, intro_subtitle, intro_text, intro_title, AddTimezoneButton, AddTimezoneButtonFab,
+    BackgroundBlur, TimezoneDrawerContent, DRAWER_SWITCH_ID,
 };
 use crate::pages::{Compare, Hours, Overlap};
 use crate::url_parse::{find_city_by_slug, route_cities_slugs, url_query_to_cities};
 use crate::{CITIES, DRAWER};
 use chrono::{Timelike, Utc};
+use leptos::html::ul;
 use leptos::prelude::*;
 use leptos_meta::Title;
 use leptos_router::hooks::{query_signal, use_params_map};
@@ -80,9 +81,15 @@ pub fn HomeContent(
                     </BackgroundBlur>
                 }
             >
+                <h1>"Compare"</h1>
+                <p>"What time is it now in ..."</p>
                 <Compare cities_query=timezones_query time_query/>
+                <h1>"Hours"</h1>
+                <p>"Hour by hour comparison."</p>
                 <Hours cities_query=timezones_query/>
                 <AddTimezoneButtonFab drawer_query/>
+                <h1>"Overlap"</h1>
+                <p>"Which hours of the working day overlap?"</p>
                 <Overlap cities_query=timezones_query/>
             </Show>
         </TimezoneDrawer>
@@ -91,18 +98,14 @@ pub fn HomeContent(
 
 #[component]
 pub fn WelcomeText() -> impl IntoView {
-    view! {
-        <Introtext>
-            <IntroTitle>"Compare timezones, fast"</IntroTitle>
-            <IntroSubtitle>
-                <ul id="sub-headings" class="list-disc">
-                    <InlineLi>"🙂 Pick your city."</InlineLi>
-                    <InlineLi>"😀 Compare with another."</InlineLi>
-                    <InlineLi>"😁 Keep adding more."</InlineLi>
-                </ul>
-            </IntroSubtitle>
-        </Introtext>
-    }
+    intro_text().child((
+        intro_title().child("Compare timezones, fast"),
+        intro_subtitle().child(ul().id("sub-headings").class("list-disc").child((
+            inline_li().child("🙂 Pick your city."),
+            inline_li().child("😀 Compare with another."),
+            inline_li().child("😁 Keep adding more."),
+        ))),
+    ))
 }
 
 fn route_cities_page_title(slugs: &[&str]) -> String {

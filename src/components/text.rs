@@ -1,39 +1,23 @@
+use leptos::attr::{Attr, Id};
+use leptos::html::{div, h1, li, Div, HtmlElement, Li, H1};
 use leptos::prelude::*;
+use leptos::tachys::html::class::Class;
 
-#[component]
-pub fn Introtext(children: Children) -> impl IntoView {
-    view! {
-        <div class="w-full flex justify-center">
-            <div class="relative">
-                {children()}
-            </div>
-        </div>
-    }
+pub fn intro_text() -> HtmlElement<Div, (Class<String>,), ()> {
+    div().class("w-full".into())
 }
 
-#[component]
-pub fn IntroTitle(children: Children) -> impl IntoView {
-    view! {
-        <h1 id="main-heading" class="text-5xl text-center font-bold tracking-tight text-base-content leading-none sm:text-6xl">
-            {children()}
-        </h1>
-    }
+pub fn intro_title() -> HtmlElement<H1, (Attr<Id, String>, Class<String>), ()> {
+    h1().id("main-heading".into()).class(
+        "text-5xl text-center font-bold tracking-tight text-base-content leading-none sm:text-6xl"
+            .into(),
+    )
 }
 
-#[component]
-pub fn IntroSubtitle(children: Children) -> impl IntoView {
-    view! {
-        <p class="text-base text-center text-base-content leading-normal mt-8">
-            {children()}
-        </p>
-    }
+pub fn intro_subtitle() -> HtmlElement<Div, (Class<String>,), ()> {
+    div().class("text-base text-center text-base-content leading-normal mt-8".into())
 }
 
-#[component]
-pub fn InlineLi(children: Children) -> impl IntoView {
-    view! {
-        <li class="block px-4 sm:inline-block mb-2">
-            {children()}
-        </li>
-    }
+pub fn inline_li() -> HtmlElement<Li, (Class<String>,), ()> {
+    li().class("block px-4 sm:inline-block mb-2".into())
 }
