@@ -159,14 +159,19 @@ pub fn CitySelectOption(city: City, selected: bool) -> CitySelectOptionElement {
         .class(("hover:bg-error", selected))
         .class(("bg-transparent", !selected))
         .class(("hover:bg-success", !selected))
-        .child(div().class("flex justify-between items-center").child((
-            div().child((
-                span().class("font-medium").child(city.emoji),
-                span().class("font-medium").child(" "),
-                span().class("font-medium").child(city.name),
-            )),
-            if selected {
-                span()
+        // !bg-transparent is used to switch off the Daisy UI Menu hover effect which
+        // created two hover background colours rather than one.
+        .child(
+            div()
+                .class("flex justify-between items-center !bg-transparent")
+                .child((
+                    div().child((
+                        span().class("font-medium").child(city.emoji),
+                        span().class("font-medium").child(" "),
+                        span().class("font-medium").child(city.name),
+                    )),
+                    if selected {
+                        span()
                     .class("text-2xl font-bold text-success-content group-hover:text-error-content")
                     .child((
                         span().class("group-hover:hidden").child(Icon(
@@ -177,13 +182,14 @@ pub fn CitySelectOption(city: City, selected: bool) -> CitySelectOptionElement {
                         )),
                     ))
                     .into_any()
-            } else {
-                span()
-                    .class("text-sm text-base-content")
-                    .child(city.country)
-                    .into_any()
-            },
-        )))
+                    } else {
+                        span()
+                            .class("text-sm text-base-content")
+                            .child(city.country)
+                            .into_any()
+                    },
+                )),
+        )
 }
 
 /// Return a list of all available cities not present in the url query.
