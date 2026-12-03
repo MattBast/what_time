@@ -34,7 +34,7 @@ pub fn Overlap(cities_query: Memo<Option<String>>) -> impl IntoView {
                         (
                             background_blur().child(
                                 div()
-                                    .attr("class", "text-center md:py-2 tooltip")
+                                    .attr("class", "w-full text-center md:py-2 tooltip")
                                     .attr("data-tip", city.name.clone())
                                     .child(city.emoji.clone()),
                             ),
