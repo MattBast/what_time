@@ -1,13 +1,59 @@
 use crate::components::{
     add_cities_to_selected_from_url, filter_cities_when_search_term_changes, CitySelectOption,
-    CitySelectOptionProps,
+    CitySelectOptionProps, DRAWER_SWITCH_ID,
 };
 use crate::timezone::{City, CITIES};
 use crate::CURRENT_TIME;
-use leptos::html::{div, input, ul};
+use leptos::html::{div, input, label, ul};
 use leptos::prelude::*;
-use leptos::tachys::html::event::{click, input as input_event};
+use leptos::tachys::html::event::{change, click, input as input_event};
 use leptos_router::hooks::{use_navigate, use_query_map};
+
+pub fn timezone_drawer(
+    timezones_query: Memo<Option<String>>,
+    set_drawer_query: SignalSetter<Option<bool>>,
+    children: Children,
+) -> impl IntoView {
+    // Used to focus the search input after the drawer opens.
+    let search_input_ref = NodeRef::<leptos::html::Input>::new();
+
+    div().class("drawer drawer-end").child((
+        input()
+            .id(DRAWER_SWITCH_ID)
+            .attr("type", "checkbox")
+            .class("drawer-toggle")
+            .on(change, move |ev| {
+                if event_target_checked(&ev) {
+                    // Set URL query to show other components that the drawer is open.
+                    set_drawer_query.set(Some(true));
+
+                    // Focus on the drawer search bar.
+                    set_timeout(
+                        move || {
+                            if let Some(input) = search_input_ref.get() {
+                                let _ = input.focus();
+                            }
+                        },
+                        std::time::Duration::from_millis(150),
+                    );
+                } else {
+                    // Set URL query to show other components that the drawer is closed.
+                    set_drawer_query.set(Some(false));
+                }
+            }),
+        div().class("drawer-content").child(children()),
+        div().class("drawer-side z-[100]").child((
+            label()
+                .attr("for", DRAWER_SWITCH_ID)
+                .attr("aria-label", "close sidebar")
+                .class("drawer-overlay"),
+            TimezoneDrawerContent(TimezoneDrawerContentProps {
+                timezones_query,
+                search_input_ref,
+            }),
+        )),
+    ))
+}
 
 #[component]
 pub fn TimezoneDrawerContent(
