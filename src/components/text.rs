@@ -21,3 +21,13 @@ pub fn intro_subtitle() -> HtmlElement<Div, (Class<String>,), ()> {
 pub fn inline_li() -> HtmlElement<Li, (Class<String>,), ()> {
     li().class("block px-4 sm:inline-block mb-2".into())
 }
+
+pub fn heading_2() -> HtmlElement<H1, (Attr<Id, String>, Class<String>), ()> {
+    h1().id("heading-2".into())
+        .class("text-3xl font-bold tracking-tight text-base-content leading-none mt-8".into())
+}
+
+pub fn heading_3() -> HtmlElement<H1, (Attr<Id, String>, Class<String>), ()> {
+    h1().id("heading-3".into())
+        .class("text-xl font-bold tracking-tight text-base-content leading-none mt-8".into())
+}

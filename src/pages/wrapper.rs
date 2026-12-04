@@ -1,5 +1,5 @@
 use crate::components::{logo, theme_toggle};
-use leptos::html::div;
+use leptos::html::{a, div};
 use leptos::prelude::*;
 use leptos_router::components::Outlet;
 
@@ -29,7 +29,14 @@ fn header() -> impl IntoView {
             div().attr("class", "mx-auto max-w-7xl px-4 sm:px-8").child(
                 div()
                     .attr("class", "flex items-center justify-between")
-                    .child((logo(), theme_toggle())),
+                    .child((
+                        div().class("flex gap-4 items-center").child((
+                            logo(),
+                            a().attr("href", "/compare").child("Compare"),
+                            a().attr("href", "/about").child("About"),
+                        )),
+                        theme_toggle(),
+                    )),
             ),
         )
 }
