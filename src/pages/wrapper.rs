@@ -24,9 +24,9 @@ pub fn Wrapper() -> impl IntoView {
 
 fn header() -> impl IntoView {
     div()
-        .attr("class", "fixed top-5 left-0 right-0 z-50")
+        .attr("class", "fixed top-0 left-0 right-0 z-50 bg-base-100")
         .child(
-            div().attr("class", "mx-auto max-w-7xl px-4 sm:px-8").child(
+            div().attr("class", "mx-auto max-w-7xl p-4 sm:p-8").child(
                 div()
                     .attr("class", "flex items-center justify-between")
                     .child((
