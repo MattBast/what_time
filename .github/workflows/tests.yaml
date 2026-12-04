@@ -10,7 +10,7 @@ jobs:
     timeout-minutes: 10
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: taiki-e/install-action@v2
         with:
           tool: trunk,wasm-bindgen
@@ -49,7 +49,7 @@ jobs:
       - name: Run Playwright tests
         working-directory: ./end2end
         run: npx playwright test --reporter=line --max-failures=1
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: playwright-report
