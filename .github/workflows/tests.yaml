@@ -16,7 +16,7 @@ jobs:
           tool: trunk,wasm-bindgen
       - name: Machete
         uses: bnjbvr/cargo-machete@main # <-- For Cargo Machete
-      - uses: actions/setup-node@v4 # <-- For the Playwright tests
+      - uses: actions/setup-node@v7 # <-- For the Playwright tests
         with:
           node-version: lts/*
       - name: Install DaisyUI
