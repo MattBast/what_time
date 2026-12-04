@@ -30,7 +30,7 @@ const APP_TITLE: &str = "What Time - Compare timezones, fast";
 
 /// Short summary for search engines (`<meta name="description">`).
 const META_DESCRIPTION: &str =
-    "Compare times across timezones. Pick zones, set a shared moment, and share the link.";
+    "What Time makes it easy to compare the local time in cities around the world. See what time it is elsewhere, compare time zones and find overlapping working hours to help plan meetings.";
 
 /// Production URL for Open Graph link previews (`og:url`).
 const SITE_URL: &str = "https://mattbast.github.io/what_time/";
@@ -68,6 +68,8 @@ pub fn App() -> impl IntoView {
                         <Route path=path!("/what_time") view=Home/> // <-- Needed for GitHub pages which uses the base path `/what_time`
                         <Route path=path!("/compare/*cities") view=Home/>
                         <Route path=path!("/what_time/compare/*cities") view=Home/>
+                        <Route path=path!("/about") view=About/>
+                        <Route path=path!("/what_time/about") view=About/>
                     </ParentRoute>
                 </Routes>
             </main>
