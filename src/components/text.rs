@@ -24,10 +24,10 @@ pub fn inline_li() -> HtmlElement<Li, (Class<String>,), ()> {
 
 pub fn heading_2() -> HtmlElement<H1, (Attr<Id, String>, Class<String>), ()> {
     h1().id("heading-2".into())
-        .class("text-3xl font-bold tracking-tight text-base-content leading-none mt-8".into())
+        .class("text-3xl font-bold tracking-tight text-base-content leading-none mt-8 mb-2".into())
 }
 
 pub fn heading_3() -> HtmlElement<H1, (Attr<Id, String>, Class<String>), ()> {
     h1().id("heading-3".into())
-        .class("text-xl font-bold tracking-tight text-base-content leading-none mt-8".into())
+        .class("text-xl font-bold tracking-tight text-base-content leading-none mt-8 mb-2".into())
 }
