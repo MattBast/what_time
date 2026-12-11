@@ -1,6 +1,5 @@
 use crate::components::background_blur;
 use crate::get_hours::get_hours;
-use crate::pages::compare::sorted_cities_from_query;
 use crate::timezone::City;
 use crate::HOURS;
 use leptos::html::{button, div, table, tbody, td, th, thead, time, tr};
@@ -9,20 +8,14 @@ use leptos::tachys::html::event::click;
 use leptos_router::hooks::query_signal;
 
 #[component]
-pub fn Hours(cities_query: Memo<Option<String>>) -> impl IntoView {
-    let (get_cities, set_cities) = signal(Vec::new());
+pub fn Hours(cities: ReadSignal<Vec<City>>) -> impl IntoView {
     let (get_rows, set_rows) = signal(Vec::new());
 
     let (hours_query, set_hours_query) = query_signal::<usize>(HOURS);
 
     // Listen for the `zone` url query to change and when it does, re-render the cities.
     Effect::new(move || {
-        // Trigger these actions when the url "zone" query changes.
-        let query = cities_query.get().unwrap_or_default();
-        let cities = sorted_cities_from_query(query);
-
-        set_rows.set(get_hours(&cities, hours_query.get()));
-        set_cities.set(cities);
+        set_rows.set(get_hours(&cities.get(), hours_query.get()));
     });
 
     div().child((
@@ -31,7 +24,7 @@ pub fn Hours(cities_query: Memo<Option<String>>) -> impl IntoView {
                 table()
                     .attr("class", "table table-fixed text-center")
                     .child((
-                        thead().child(table_header(get_cities)),
+                        thead().child(table_header(cities)),
                         tbody().child({
                             move || get_rows.get().into_iter().map(table_row).collect_view()
                         }),
