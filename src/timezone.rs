@@ -40,6 +40,13 @@ impl City {
         let tz = Tz::from_str(&self.timezone).unwrap_or(Tz::UTC);
         Utc::now().with_timezone(&tz)
     }
+
+    pub fn utc_offset(&self, date: &NaiveDateTime) -> String {
+        let tz = Tz::from_str(&self.timezone).unwrap_or(Tz::UTC);
+        let offset = tz.offset_from_utc_datetime(date).fix();
+
+        offset.to_string()
+    }
 }
 
 impl<'de> serde::Deserialize<'de> for City {
@@ -193,5 +200,79 @@ mod tests {
         assert_eq!(sample[0].name, "New York City");
         assert_eq!(sample[1].name, "Paris");
         assert_eq!(sample[2].name, "Tokyo");
+    }
+
+    #[test]
+    fn test_kolkata_has_5_30_offset() {
+        let city = City {
+            name: "Kolkata".to_owned(),
+            country: "India".to_owned(),
+            timezone: "Asia/Kolkata".to_owned(),
+            emoji: "🇮🇳".to_owned(),
+            slug: "kolkata".to_owned(),
+        };
+
+        assert_eq!(
+            city.utc_offset(&Utc::now().naive_utc()),
+            "+05:30".to_owned()
+        )
+    }
+
+    #[test]
+    fn test_mexico_city_has_minus_6_offset() {
+        let city = City {
+            name: "Mexico City".to_owned(),
+            country: "Mexico".to_owned(),
+            timezone: "America/Mexico_City".to_owned(),
+            emoji: "🇲🇽".to_owned(),
+            slug: "mexico-city".to_owned(),
+        };
+
+        assert_eq!(
+            city.utc_offset(&Utc::now().naive_utc()),
+            "-06:00".to_owned()
+        )
+    }
+
+    #[test]
+    fn test_summer_london_has_0_offset() {
+        let city = City {
+            name: "London".to_owned(),
+            country: "United Kingdom".to_owned(),
+            timezone: "Europe/London".to_owned(),
+            emoji: "🇬🇧".to_owned(),
+            slug: "london-united-kingdom".to_owned(),
+        };
+
+        assert_eq!(
+            city.utc_offset(
+                &NaiveDate::from_ymd_opt(2026, 10, 24)
+                    .unwrap()
+                    .and_hms_opt(0, 0, 0)
+                    .unwrap()
+            ),
+            "+01:00".to_owned()
+        )
+    }
+
+    #[test]
+    fn test_winter_london_has_1_offset() {
+        let city = City {
+            name: "London".to_owned(),
+            country: "United Kingdom".to_owned(),
+            timezone: "Europe/London".to_owned(),
+            emoji: "🇬🇧".to_owned(),
+            slug: "london-united-kingdom".to_owned(),
+        };
+
+        assert_eq!(
+            city.utc_offset(
+                &NaiveDate::from_ymd_opt(2026, 10, 25)
+                    .unwrap()
+                    .and_hms_opt(2, 0, 0)
+                    .unwrap()
+            ),
+            "+00:00".to_owned()
+        )
     }
 }
