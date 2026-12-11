@@ -1,5 +1,4 @@
 use crate::components::background_blur;
-use crate::pages::compare::sorted_cities_from_query;
 use crate::timezone::City;
 use chrono::prelude::*;
 use chrono::Duration;
@@ -11,24 +10,12 @@ use std::iter::zip;
 use std::str::FromStr;
 
 #[component]
-pub fn Overlap(cities_query: Memo<Option<String>>) -> impl IntoView {
-    let (get_cities, set_cities) = signal(Vec::<CityHours>::new());
-
-    // Listen for the `zone` url query to change and when it does, re-render the cities.
-    Effect::new(move || {
-        // Trigger these actions when the url "zone" query changes.
-        let query = cities_query.get().unwrap_or_default();
-        let cities = sorted_cities_from_query(query);
-
-        set_cities.set(get_cities_hours(cities));
-    });
-
+pub fn Overlap(cities: ReadSignal<Vec<City>>) -> impl IntoView {
     background_blur().child(
         div()
             .attr("class", "grid grid-cols-25 gap-1 my-16")
             .child(move || {
-                get_cities
-                    .get()
+                get_cities_hours(cities.get())
                     .into_iter()
                     .map(|city| {
                         (
