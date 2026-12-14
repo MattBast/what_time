@@ -1,5 +1,8 @@
+use crate::components::background_blur;
 use crate::timezone::City;
 use chrono::Utc;
+use leptos::ev;
+use leptos::html::{div, span};
 use leptos::prelude::*;
 use leptos::svg::{path, svg};
 
@@ -13,6 +16,8 @@ struct Timezone {
 
 #[component]
 pub fn Map(cities: ReadSignal<Vec<City>>) -> impl IntoView {
+    // A list of the timezones to present, inlcuding the
+    // data needed to draw them on the map.
     let (timezones, set_timezones) = signal(Vec::from([
         Timezone {selected:false,
             d:"M8.98,458.09L8.98,458.13L8.95,458.13L8.95,458.09Z".to_string(),
@@ -135,6 +140,11 @@ pub fn Map(cities: ReadSignal<Vec<City>>) -> impl IntoView {
             data_name:"UTC+14:00".to_string()}
     ]));
 
+    // A signal to control the map tooltip. The wrapping option
+    // decides when it displays, the string is its contents and
+    // the numbers are its fixed coordinates.
+    let (hovered_timezone, set_hovered_timezone) = signal(None::<(String, i32, i32)>);
+
     // Highlight timezones on map when a city is selected.
     Effect::new(move || {
         let offsets: Vec<String> = cities
@@ -148,6 +158,16 @@ pub fn Map(cities: ReadSignal<Vec<City>>) -> impl IntoView {
         });
     });
 
+    background_blur().child(div().class("relative").child((
+        map_svg(timezones, set_hovered_timezone),
+        map_tooltip(hovered_timezone),
+    )))
+}
+
+fn map_svg(
+    timezones: ReadSignal<Vec<Timezone>>,
+    set_hovered_timezone: WriteSignal<Option<(String, i32, i32)>>,
+) -> impl IntoView {
     svg()
         .attr("xmlns", "http://www.w3.org/2000/svg")
         .attr("viewBox", "-2 17.75 964 924.49")
@@ -155,17 +175,16 @@ pub fn Map(cities: ReadSignal<Vec<City>>) -> impl IntoView {
             timezones
                 .get()
                 .into_iter()
-                .map(|t| map_timezone(t))
+                .map(|t| map_timezone(t, set_hovered_timezone))
                 .collect_view()
         })
-    // .child(For(ForProps {
-    //     each: move || timezones.get(),
-    //     key: |t| t.id.clone(),
-    //     children: move |t| map_timezone(t),
-    // }))
 }
 
-fn map_timezone(t: Timezone) -> impl IntoView {
+fn map_timezone(
+    t: Timezone,
+    set_hovered_timezone: WriteSignal<Option<(String, i32, i32)>>,
+) -> impl IntoView {
+    // If timezone is selected, highlight it.
     let highlight_class = if t.selected {
         "fill-neutral"
     } else {
@@ -175,22 +194,40 @@ fn map_timezone(t: Timezone) -> impl IntoView {
     path()
         .attr("d", t.d)
         .attr("stroke-width", "0.5")
-        .attr("id", t.id)
-        .attr("data-name", t.data_name)
+        .attr("id", t.id.clone())
+        .attr("data-name", t.data_name.clone())
         .class("stroke-base-100 hover:fill-primary cursor-pointer ".to_owned() + highlight_class)
+        .on(ev::pointermove, move |ev| {
+            set_hovered_timezone.set(Some((t.data_name.clone(), ev.client_x(), ev.client_y())));
+        })
+        .on(ev::pointerleave, move |_| {
+            set_hovered_timezone.set(None);
+        })
+}
+
+fn map_tooltip(hovered_timezone: ReadSignal<Option<(String, i32, i32)>>) -> impl IntoView {
+    move || {
+        hovered_timezone.get().map(|(content, x, y)| {
+            div()
+                .class("fixed z-50 pointer-events-none")
+                .attr("style", move || {
+                    format!("left: {}px; top: {}px;", x, y - 20)
+                })
+                .child(
+                    span()
+                        .class("tooltip tooltip-open tooltip-top")
+                        .attr("data-tip", content),
+                )
+        })
+    }
 }
 
 fn select_timezones(timezones: &mut Vec<Timezone>, offsets: Vec<String>) {
     for t in timezones {
-        if offsets
+        t.selected = offsets
             .clone()
             .into_iter()
-            .any(|o| "UTC".to_owned() + &o == t.data_name)
-        {
-            t.selected = true;
-        } else {
-            t.selected = false;
-        }
+            .any(|o| "UTC".to_owned() + &o == t.data_name);
     }
 }
 
@@ -199,7 +236,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_ine_offset_selects_one_timezone() {
+    fn test_one_offset_selects_one_timezone() {
         let mut timezones = Vec::from([
             Timezone {
                 selected: false,
@@ -229,6 +266,45 @@ mod tests {
             },
             Timezone {
                 selected: false,
+                d: "M65.24,408.32L64.32,408.43L63.87,406.5L64.45,405.01L66.14,405.81L67.19,407.14Z"
+                    .to_string(),
+                id: "UTC-10:00".to_string(),
+                data_name: "UTC-10:00".to_string(),
+            },
+        ]));
+    }
+
+    #[test]
+    fn test_two_offsets_select_two_timezones() {
+        let mut timezones = Vec::from([
+            Timezone {
+                selected: false,
+                d: "M27.19,512.1L26.92,512.26L26.8,512.07L27.11,511.77Z".to_string(),
+                id: "UTC-11:00".to_string(),
+                data_name: "UTC-11:00".to_string(),
+            },
+            Timezone {
+                selected: false,
+                d: "M65.24,408.32L64.32,408.43L63.87,406.5L64.45,405.01L66.14,405.81L67.19,407.14Z"
+                    .to_string(),
+                id: "UTC-10:00".to_string(),
+                data_name: "UTC-10:00".to_string(),
+            },
+        ]);
+
+        let offsets = Vec::from(["-11:00".to_owned(), "-10:00".to_owned()]);
+
+        select_timezones(&mut timezones, offsets);
+
+        assert_eq!(timezones, Vec::from([
+            Timezone {
+                selected: true,
+                d: "M27.19,512.1L26.92,512.26L26.8,512.07L27.11,511.77Z".to_string(),
+                id: "UTC-11:00".to_string(),
+                data_name: "UTC-11:00".to_string(),
+            },
+            Timezone {
+                selected: true,
                 d: "M65.24,408.32L64.32,408.43L63.87,406.5L64.45,405.01L66.14,405.81L67.19,407.14Z"
                     .to_string(),
                 id: "UTC-10:00".to_string(),
