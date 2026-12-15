@@ -2,9 +2,7 @@ use crate::components::{
     background_blur, inline_li, intro_subtitle, intro_text, intro_title, timezone_drawer,
     AddTimezoneButton, AddTimezoneButtonFab, AddTimezoneButtonFabProps,
 };
-use crate::pages::{
-    Compare, CompareProps, Hours, HoursProps, Map, MapProps, Overlap, OverlapProps,
-};
+use crate::pages::{Compare, CompareProps, Map, MapProps, Overlap, OverlapProps};
 use crate::timezone::{sort_cities, City};
 use crate::url_parse::{find_city_by_slug, route_cities_slugs, url_query_to_cities};
 use crate::{CITIES, DRAWER};
