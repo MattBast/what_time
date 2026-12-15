@@ -13,7 +13,7 @@ use std::str::FromStr;
 pub fn Overlap(cities: ReadSignal<Vec<City>>) -> impl IntoView {
     background_blur().child(
         div()
-            .attr("class", "grid grid-cols-25 gap-1 my-16")
+            .attr("class", "grid grid-cols-25 gap-1 mb-16")
             .child(move || {
                 get_cities_hours(cities.get())
                     .into_iter()

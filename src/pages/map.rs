@@ -158,10 +158,16 @@ pub fn Map(cities: ReadSignal<Vec<City>>) -> impl IntoView {
         });
     });
 
-    background_blur().child(div().class("relative").child((
-        map_svg(timezones, set_hovered_timezone),
-        map_tooltip(hovered_timezone),
-    )))
+    div()
+        .class("flex justify-center w-full")
+        .child(
+            div()
+                .class("my-8 w-full max-w-3xl")
+                .child(background_blur().child((
+                    map_svg(timezones, set_hovered_timezone),
+                    map_tooltip(hovered_timezone),
+                ))),
+        )
 }
 
 fn map_svg(
@@ -170,7 +176,7 @@ fn map_svg(
 ) -> impl IntoView {
     svg()
         .attr("xmlns", "http://www.w3.org/2000/svg")
-        .attr("viewBox", "-2 17.75 964 924.49")
+        .attr("viewBox", "-2 17.75 964 620")
         .child(move || {
             timezones
                 .get()

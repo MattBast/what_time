@@ -6,7 +6,7 @@ use leptos::prelude::*;
 pub fn Compare(cities: ReadSignal<Vec<City>>, time_query: ReadSignal<i64>) -> impl IntoView {
     view! {
         <BackgroundBlur>
-            <div class="flex justify-center w-full overflow-x-auto px-2 pt-4">
+            <div class="flex justify-center w-full overflow-x-auto px-2 pt-4 mt-8">
                 <div class="flex flex-wrap justify-center gap-4">
                     <For
                         each=move || cities.get()
