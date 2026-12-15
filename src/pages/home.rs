@@ -92,10 +92,10 @@ pub fn home_content(
                 children: ToChildren::to_children(move || {
                     div().child((
                         Compare(CompareProps { cities, time_query }),
-                        Hours(HoursProps { cities }),
-                        AddTimezoneButtonFab(AddTimezoneButtonFabProps { drawer_query }),
-                        Overlap(OverlapProps { cities }),
+                        // Hours(HoursProps { cities }),
                         Map(MapProps { cities }),
+                        Overlap(OverlapProps { cities }),
+                        AddTimezoneButtonFab(AddTimezoneButtonFabProps { drawer_query }),
                     ))
                 }),
             })
