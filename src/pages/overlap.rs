@@ -66,7 +66,7 @@ fn hour_cell(hour: Hour) -> impl IntoView {
         .attr(
             "class",
             format!(
-                "card border border-base-300 shadow-sm text-center h-full md:py-2 lg:p-2 {}",
+                "card border border-base-300 shadow-sm flex content-center justify-center text-center h-full md:py-1 lg:p-2 {}",
                 hour_colour
             ),
         )
