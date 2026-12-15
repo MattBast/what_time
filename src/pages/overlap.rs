@@ -55,9 +55,9 @@ fn hour_tooltip(content: String) -> HourTooltip {
 
 fn hour_cell(hour: Hour) -> impl IntoView {
     let hour_colour = if hour.overlap {
-        "bg-success text-success-content"
+        "bg-neutral text-neutral-content"
     } else if hour.value >= 9 && hour.value <= 17 {
-        "bg-warning text-warning-content"
+        "bg-base-300 text-base-content"
     } else {
         "bg-base-100 text-base-300"
     };
