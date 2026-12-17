@@ -1,5 +1,6 @@
 use crate::components::{DateInput, TimeInput};
 use crate::timezone::{utc_to_local_timezone, City};
+use chrono::offset::Utc;
 use chrono_tz::Tz;
 use leptos::prelude::*;
 use std::str::FromStr;
@@ -24,8 +25,13 @@ pub fn TimezoneCard(city: City, time_query: ReadSignal<i64>) -> impl IntoView {
 /// City line shown at the top of each card (emoji, city, zone abbreviation).
 pub(crate) fn timezone_card_header(time_query: i64, city: &City) -> String {
     let tz = Tz::from_str(&city.timezone).unwrap_or(Tz::UTC);
-    let local_time = utc_to_local_timezone(time_query, tz);
-    format!("{} {} ({})", city.emoji, city.name, local_time.format("%Z"),)
+
+    format!(
+        "{} {} ({})",
+        city.emoji,
+        city.name,
+        city.utc_offset(&Utc::now().naive_utc()),
+    )
 }
 
 /// Local time string bound to the card's time input (`HH:MM`).
