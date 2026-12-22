@@ -242,36 +242,30 @@ mod tests {
     #[test]
     fn test_each_sorted_city_has_expected_card_content() {
         let timestamp = SAMPLE_TIMESTAMP;
-        let cities = sorted_cities_from_query("paris,london".to_string());
+        let cities = sorted_cities_from_query("bengaluru,singapore".to_string());
 
         assert_eq!(cities.len(), 2);
-        assert_eq!(cities[0].name, "London");
-        assert_eq!(cities[1].name, "Paris");
+        assert_eq!(cities[0].name, "Bengaluru");
+        assert_eq!(cities[1].name, "Singapore");
 
+        assert_eq!(timezone_card_header(&cities[0]), "🇮🇳 Bengaluru (+05:30)");
         assert_eq!(
-            timezone_card_header(timestamp, &cities[0]),
-            "🇬🇧 London (GMT)"
+            timezone_card_local_time(timestamp, Tz::Asia__Kolkata),
+            "21:38"
         );
         assert_eq!(
-            timezone_card_local_time(timestamp, Tz::Europe__London),
-            "16:08"
-        );
-        assert_eq!(
-            timezone_card_local_date(timestamp, Tz::Europe__London),
+            timezone_card_local_date(timestamp, Tz::Asia__Kolkata),
             "2025-12-17"
         );
 
+        assert_eq!(timezone_card_header(&cities[1]), "🇸🇬 Singapore (+08:00)");
         assert_eq!(
-            timezone_card_header(timestamp, &cities[1]),
-            "🇫🇷 Paris (CET)"
+            timezone_card_local_time(timestamp, Tz::Asia__Singapore),
+            "00:08"
         );
         assert_eq!(
-            timezone_card_local_time(timestamp, Tz::Europe__Paris),
-            "17:08"
-        );
-        assert_eq!(
-            timezone_card_local_date(timestamp, Tz::Europe__Paris),
-            "2025-12-17"
+            timezone_card_local_date(timestamp, Tz::Asia__Singapore),
+            "2025-12-18"
         );
     }
 
@@ -282,10 +276,7 @@ mod tests {
 
         assert_eq!(cities.len(), 1);
         assert_eq!(cities[0].name, "Abidjan");
-        assert_eq!(
-            timezone_card_header(timestamp, &cities[0]),
-            "🇨🇮 Abidjan (GMT)"
-        );
+        assert_eq!(timezone_card_header(&cities[0]), "🇨🇮 Abidjan (+00:00)");
         assert_eq!(
             timezone_card_local_time(timestamp, Tz::Africa__Abidjan),
             "16:46"

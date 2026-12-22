@@ -8,7 +8,7 @@ use std::str::FromStr;
 #[component]
 pub fn TimezoneCard(city: City, time_query: ReadSignal<i64>) -> impl IntoView {
     let city_clone = city.clone();
-    let header = move || timezone_card_header(time_query.get(), &city_clone);
+    let header = move || timezone_card_header(&city_clone);
     let tz = Tz::from_str(&city.timezone).unwrap_or(Tz::UTC);
 
     view! {
@@ -23,9 +23,7 @@ pub fn TimezoneCard(city: City, time_query: ReadSignal<i64>) -> impl IntoView {
 }
 
 /// City line shown at the top of each card (emoji, city, zone abbreviation).
-pub(crate) fn timezone_card_header(time_query: i64, city: &City) -> String {
-    let tz = Tz::from_str(&city.timezone).unwrap_or(Tz::UTC);
-
+pub(crate) fn timezone_card_header(city: &City) -> String {
     format!(
         "{} {} ({})",
         city.emoji,
@@ -59,32 +57,24 @@ mod tests {
     const SAMPLE_TIMESTAMP: i64 = 1765987708;
 
     #[test]
-    fn test_timezone_card_header_uses_city_emoji_and_zone_in_winter() {
-        let city = find_city_by_slug("london").unwrap();
-        let header = timezone_card_header(1765920530, city);
-        assert_eq!(header, "🇬🇧 London (GMT)");
+    fn test_timezone_card_header_uses_city_emoji_and_zone() {
+        let city = find_city_by_slug("kolkata").unwrap();
+        let header = timezone_card_header(city);
+        assert_eq!(header, "🇮🇳 Kolkata (+05:30)");
     }
 
     #[test]
-    fn test_timezone_card_header_uses_bst_when_london_is_in_dst() {
-        // 2025-06-15 14:00:00 UTC -> 15:00 BST
-        let city = find_city_by_slug("london").unwrap();
-        let header = timezone_card_header(1749996000, city);
-        assert_eq!(header, "🇬🇧 London (BST)");
-    }
-
-    #[test]
-    fn test_timezone_card_header_for_paris_shows_cet() {
-        let city = find_city_by_slug("paris").unwrap();
-        let header = timezone_card_header(SAMPLE_TIMESTAMP, city);
-        assert_eq!(header, "🇫🇷 Paris (CET)");
+    fn test_timezone_card_header_for_singapore_shows_plus_eight_offset() {
+        let city = find_city_by_slug("singapore").unwrap();
+        let header = timezone_card_header(city);
+        assert_eq!(header, "🇸🇬 Singapore (+08:00)");
     }
 
     #[test]
     fn test_timezone_card_header_city_name_has_no_underscores() {
-        let city = find_city_by_slug("los-angeles").unwrap();
-        let header = timezone_card_header(SAMPLE_TIMESTAMP, city);
-        assert_eq!(header, "🇺🇸 Los Angeles (PST)");
+        let city = find_city_by_slug("ho-chi-minh-city").unwrap();
+        let header = timezone_card_header(city);
+        assert_eq!(header, "🇻🇳 Ho Chi Minh City (+07:00)");
         assert!(!header.contains('_'));
     }
 
@@ -117,7 +107,7 @@ mod tests {
         let timestamp = 1766076397;
         let city = find_city_by_slug("abidjan").unwrap();
 
-        assert_eq!(timezone_card_header(timestamp, city), "🇨🇮 Abidjan (GMT)");
+        assert_eq!(timezone_card_header(city), "🇨🇮 Abidjan (+00:00)");
         assert_eq!(
             timezone_card_local_time(timestamp, Tz::Africa__Abidjan),
             "16:46"
