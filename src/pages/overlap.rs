@@ -11,6 +11,16 @@ use std::str::FromStr;
 
 #[component]
 pub fn Overlap(cities: ReadSignal<Vec<City>>) -> impl IntoView {
+    div().child(move || {
+        if cities.get().len() > 1 {
+            overlap(cities).into_any()
+        } else {
+            div().into_any()
+        }
+    })
+}
+
+pub fn overlap(cities: ReadSignal<Vec<City>>) -> impl IntoView {
     background_blur().child(
         div()
             .attr("class", "grid grid-cols-25 gap-1 mb-16")
