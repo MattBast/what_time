@@ -18,10 +18,6 @@ const CITIES: &str = "cities";
 /// Defines the name of the "current_time" url parameter
 pub const CURRENT_TIME: &str = "current_time";
 
-/// Defines the name of the "hours" url parameter which defines
-/// how many hours are presented on the page.
-pub const HOURS: &str = "hours";
-
 /// Defines if the app drawer is open or closed.
 pub const DRAWER: &str = "drawer";
 

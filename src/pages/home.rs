@@ -7,8 +7,9 @@ use crate::timezone::{sort_cities, City};
 use crate::url_parse::{find_city_by_slug, route_cities_slugs, url_query_to_cities};
 use crate::{CITIES, DRAWER};
 use chrono::{Timelike, Utc};
-use leptos::html::{div, title, ul};
+use leptos::html::{div, ul};
 use leptos::prelude::*;
+use leptos_meta::{Title, TitleProps};
 use leptos_router::hooks::{query_signal, use_params_map};
 use leptos_use_interval_fn::use_interval_fn;
 
@@ -50,7 +51,7 @@ pub fn Home() -> impl IntoView {
     });
 
     (
-        title().attr("text", move || page_title.get()),
+        Title(TitleProps::builder().text(move || page_title.get()).build()),
         home_content(timezones_query, now),
     )
 }
@@ -118,9 +119,9 @@ fn route_cities_page_title(slugs: &[&str]) -> String {
     } else {
         let titles: Vec<String> = slugs
             .iter()
-            .map(|slug| format!("{} Time", city_slug_to_title(slug)))
+            .map(|slug| city_slug_to_title(slug).to_string())
             .collect();
-        format!("{} | What Time", titles.join(" vs "))
+        format!("{} Time", titles.join(" vs "))
     }
 }
 
@@ -188,17 +189,14 @@ mod tests {
 
     #[test]
     fn test_route_cities_page_title_from_slugs() {
-        assert_eq!(
-            route_cities_page_title(&["london"]),
-            "London Time | What Time"
-        );
+        assert_eq!(route_cities_page_title(&["london"]), "London Time");
         assert_eq!(
             route_cities_page_title(&["london", "new-york"]),
-            "London Time vs New York City Time | What Time"
+            "London vs New York City Time"
         );
         assert_eq!(
             route_cities_page_title(&["london", "new-york", "paris"]),
-            "London Time vs New York City Time vs Paris Time | What Time"
+            "London vs New York City vs Paris Time"
         );
     }
 
