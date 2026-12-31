@@ -23,7 +23,7 @@ pub fn Overlap(cities: ReadSignal<Vec<City>>) -> impl IntoView {
 }
 
 fn overlap(city_hours: Vec<CityHours>) -> impl IntoView {
-    background_blur().child(div().attr("class", "grid grid-cols-25 gap-1 mb-16").child({
+    background_blur().child(div().attr("class", "grid grid-cols-25 gap-1 mb-4").child({
         city_hours
             .into_iter()
             .map(|city| {
@@ -50,12 +50,12 @@ fn overlap_text(city_hours: Vec<CityHours>) -> impl IntoView {
         "hour"
     };
 
-    background_blur().child(format!(
-        "{} have {} overlapping working {}.",
+    background_blur().child(div().class("mb-16 text-center text-sm").child(format!(
+        "{} have {} overlapping working {}, assuming a working day starts at 9:00 and ends at 18:00.",
         list_overlap_cities(&city_hours),
         overlapping_hours_count,
         hour_word
-    ))
+    )))
 }
 
 fn hours_row(city: CityHours) -> impl IntoView {
