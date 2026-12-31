@@ -41,7 +41,7 @@ pub fn timezone_drawer(
                     set_drawer_query.set(Some(false));
                 }
             }),
-        div().class("drawer-content").child(children()),
+        div().class("drawer-content min-w-0").child(children()),
         div().class("drawer-side z-[100]").child((
             label()
                 .attr("for", DRAWER_SWITCH_ID)

@@ -23,22 +23,26 @@ pub fn Overlap(cities: ReadSignal<Vec<City>>) -> impl IntoView {
 }
 
 fn overlap(city_hours: Vec<CityHours>) -> impl IntoView {
-    background_blur().child(div().attr("class", "grid grid-cols-25 gap-1 mb-4").child({
-        city_hours
-            .into_iter()
-            .map(|city| {
-                (
-                    background_blur().child(
-                        div()
-                            .attr("class", "w-full text-center md:py-2 tooltip")
-                            .attr("data-tip", city.name.clone())
-                            .child(city.emoji.clone()),
-                    ),
-                    hours_row(city),
-                )
-            })
-            .collect_view()
-    }))
+    background_blur().child(
+        div()
+            .attr("class", "w-full min-w-0 overflow-x-auto mb-4")
+            .child(div().attr("class", "grid grid-cols-25 gap-1").child({
+                city_hours
+                    .into_iter()
+                    .map(|city| {
+                        (
+                            background_blur().child(
+                                div()
+                                    .attr("class", "w-full text-center md:py-2 tooltip")
+                                    .attr("data-tip", city.name.clone())
+                                    .child(city.emoji.clone()),
+                            ),
+                            hours_row(city),
+                        )
+                    })
+                    .collect_view()
+            })),
+    )
 }
 
 fn overlap_text(city_hours: Vec<CityHours>) -> impl IntoView {
