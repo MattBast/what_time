@@ -11,36 +11,51 @@ use std::str::FromStr;
 
 #[component]
 pub fn Overlap(cities: ReadSignal<Vec<City>>) -> impl IntoView {
+    let city_hours = move || get_cities_hours(cities.get());
+
     div().child(move || {
         if cities.get().len() > 1 {
-            overlap(cities).into_any()
+            (overlap(city_hours()), overlap_text(city_hours())).into_any()
         } else {
             div().into_any()
         }
     })
 }
 
-pub fn overlap(cities: ReadSignal<Vec<City>>) -> impl IntoView {
-    background_blur().child(
-        div()
-            .attr("class", "grid grid-cols-25 gap-1 mb-16")
-            .child(move || {
-                get_cities_hours(cities.get())
-                    .into_iter()
-                    .map(|city| {
-                        (
-                            background_blur().child(
-                                div()
-                                    .attr("class", "w-full text-center md:py-2 tooltip")
-                                    .attr("data-tip", city.name.clone())
-                                    .child(city.emoji.clone()),
-                            ),
-                            hours_row(city),
-                        )
-                    })
-                    .collect_view()
-            }),
-    )
+fn overlap(city_hours: Vec<CityHours>) -> impl IntoView {
+    background_blur().child(div().attr("class", "grid grid-cols-25 gap-1 mb-16").child({
+        city_hours
+            .into_iter()
+            .map(|city| {
+                (
+                    background_blur().child(
+                        div()
+                            .attr("class", "w-full text-center md:py-2 tooltip")
+                            .attr("data-tip", city.name.clone())
+                            .child(city.emoji.clone()),
+                    ),
+                    hours_row(city),
+                )
+            })
+            .collect_view()
+    }))
+}
+
+fn overlap_text(city_hours: Vec<CityHours>) -> impl IntoView {
+    let overlapping_hours_count = count_overlap(&city_hours);
+
+    let hour_word = if overlapping_hours_count > 1 {
+        "hours"
+    } else {
+        "hour"
+    };
+
+    background_blur().child(format!(
+        "{} have {} overlapping working {}.",
+        list_overlap_cities(&city_hours),
+        overlapping_hours_count,
+        hour_word
+    ))
 }
 
 fn hours_row(city: CityHours) -> impl IntoView {
@@ -145,6 +160,31 @@ fn get_cities_hours_at(cities: Vec<City>, mut time: DateTime<Utc>) -> Vec<CityHo
     }
 
     cities_hours
+}
+
+// Count how many hours in a cities working day overlap with the other
+// cities working days.
+fn count_overlap(city_hours: &[CityHours]) -> usize {
+    match city_hours.first() {
+        Some(city) => city.hours.iter().filter(|hour| hour.overlap).count(),
+        None => 0,
+    }
+}
+
+// List the city names displayed in the overlap visual
+fn list_overlap_cities(city_hours: &[CityHours]) -> String {
+    match city_hours.split_last() {
+        Some((last, [])) => last.name.clone(),
+        Some((last, rest)) => format!(
+            "{} and {}",
+            rest.iter()
+                .map(|city| city.name.as_str())
+                .collect::<Vec<_>>()
+                .join(", "),
+            last.name
+        ),
+        None => String::new(),
+    }
 }
 
 #[cfg(test)]
@@ -370,6 +410,220 @@ mod tests {
                     ]
                 }
             ]
+        );
+    }
+
+    #[test]
+    fn test_can_count_overlapping_hours() {
+        // Many of the hours have been removed from this example to make
+        // the test legible.
+        let city_hours = vec![
+            CityHours {
+                name: String::from("London"),
+                emoji: String::from("🇬🇧"),
+                hours: vec![
+                    Hour {
+                        value: 9,
+                        overlap: true,
+                    },
+                    Hour {
+                        value: 10,
+                        overlap: false,
+                    },
+                    Hour {
+                        value: 11,
+                        overlap: false,
+                    },
+                ],
+            },
+            CityHours {
+                name: String::from("Shanghai"),
+                emoji: String::from("🇨🇳"),
+                hours: vec![
+                    Hour {
+                        value: 16,
+                        overlap: false,
+                    },
+                    Hour {
+                        value: 17,
+                        overlap: true,
+                    },
+                    Hour {
+                        value: 18,
+                        overlap: false,
+                    },
+                ],
+            },
+        ];
+
+        assert_eq!(count_overlap(&city_hours), 1);
+    }
+
+    #[test]
+    fn test_can_count_overlapping_hours_from_three_cities() {
+        // Many of the hours have been removed from this example to make
+        // the test legible.
+        let city_hours = vec![
+            CityHours {
+                name: String::from("London"),
+                emoji: String::from("🇬🇧"),
+                hours: vec![
+                    Hour {
+                        value: 9,
+                        overlap: true,
+                    },
+                    Hour {
+                        value: 10,
+                        overlap: false,
+                    },
+                    Hour {
+                        value: 11,
+                        overlap: false,
+                    },
+                ],
+            },
+            CityHours {
+                name: String::from("Shanghai"),
+                emoji: String::from("🇨🇳"),
+                hours: vec![
+                    Hour {
+                        value: 16,
+                        overlap: false,
+                    },
+                    Hour {
+                        value: 17,
+                        overlap: true,
+                    },
+                    Hour {
+                        value: 18,
+                        overlap: false,
+                    },
+                ],
+            },
+            CityHours {
+                name: String::from("Beijing"),
+                emoji: String::from("🇨🇳"),
+                hours: vec![
+                    Hour {
+                        value: 16,
+                        overlap: false,
+                    },
+                    Hour {
+                        value: 17,
+                        overlap: true,
+                    },
+                    Hour {
+                        value: 18,
+                        overlap: false,
+                    },
+                ],
+            },
+        ];
+
+        assert_eq!(count_overlap(&city_hours), 1);
+    }
+
+    #[test]
+    fn test_can_count_zero_overlapping_hours() {
+        // Many of the hours have been removed from this example to make
+        // the test legible.
+        let city_hours = vec![
+            CityHours {
+                name: String::from("Anchorage"),
+                emoji: String::from("🇺🇸"),
+                hours: vec![
+                    Hour {
+                        value: 9,
+                        overlap: false,
+                    },
+                    Hour {
+                        value: 10,
+                        overlap: false,
+                    },
+                    Hour {
+                        value: 11,
+                        overlap: false,
+                    },
+                ],
+            },
+            CityHours {
+                name: String::from("London"),
+                emoji: String::from("🇬🇧"),
+                hours: vec![
+                    Hour {
+                        value: 9,
+                        overlap: false,
+                    },
+                    Hour {
+                        value: 10,
+                        overlap: false,
+                    },
+                    Hour {
+                        value: 11,
+                        overlap: false,
+                    },
+                ],
+            },
+        ];
+
+        assert_eq!(count_overlap(&city_hours), 0);
+    }
+
+    #[test]
+    fn test_can_list_one_city_name() {
+        let city_hours = vec![CityHours {
+            name: String::from("London"),
+            emoji: String::from("🇬🇧"),
+            hours: vec![],
+        }];
+
+        assert_eq!(list_overlap_cities(&city_hours), String::from("London"));
+    }
+
+    #[test]
+    fn test_can_list_two_city_names() {
+        let city_hours = vec![
+            CityHours {
+                name: String::from("Anchorage"),
+                emoji: String::from("🇺🇸"),
+                hours: vec![],
+            },
+            CityHours {
+                name: String::from("London"),
+                emoji: String::from("🇬🇧"),
+                hours: vec![],
+            },
+        ];
+
+        assert_eq!(
+            list_overlap_cities(&city_hours),
+            String::from("Anchorage and London")
+        );
+    }
+
+    #[test]
+    fn test_can_list_three_city_names() {
+        let city_hours = vec![
+            CityHours {
+                name: String::from("Anchorage"),
+                emoji: String::from("🇺🇸"),
+                hours: vec![],
+            },
+            CityHours {
+                name: String::from("London"),
+                emoji: String::from("🇬🇧"),
+                hours: vec![],
+            },
+            CityHours {
+                name: String::from("Beijing"),
+                emoji: String::from("🇨🇳"),
+                hours: vec![],
+            },
+        ];
+
+        assert_eq!(
+            list_overlap_cities(&city_hours),
+            String::from("Anchorage, London and Beijing")
         );
     }
 }
